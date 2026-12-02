@@ -1,0 +1,59 @@
+# Strategy rules. Each strategy has separate long and short settings.
+# "bounds" is the range re-tuning is allowed to move each parameter in.
+# These two are templates to tune or replace, not recommendations.
+
+orb:                          # Opening-range breakout
+  enabled: true
+  long:
+    enabled: true
+    params:
+      range_minutes: 15       # the "opening range" is the first N minutes
+      target_r: 2.0           # take profit at N times the amount risked
+      min_rvol: 1.0           # volume so far today vs normal for this time (1.0 = normal)
+      min_range_pct: 0.3      # skip if the opening range is narrower than this % of price
+      max_range_pct: 3.0      # skip if it is wider than this
+      cutoff_minute: 120      # no breakout entries later than this many minutes after the open
+  short:
+    enabled: true
+    params:
+      range_minutes: 15
+      target_r: 2.0
+      min_rvol: 1.0
+      min_range_pct: 0.3
+      max_range_pct: 3.0
+      cutoff_minute: 120
+  bounds:
+    range_minutes: [5, 60]
+    target_r: [1.0, 4.0]
+    min_rvol: [0.0, 3.0]
+    min_range_pct: [0.1, 1.0]
+    max_range_pct: [1.0, 6.0]
+    cutoff_minute: [30, 240]
+
+vwap_reversion:               # Stretched away from the day's average price, then turning back
+  enabled: true
+  long:
+    enabled: true
+    params:
+      band_sigma: 2.0         # how far from VWAP counts as stretched (in standard deviations)
+      stop_sigma: 1.0         # stop this far beyond the entry
+      min_minute: 30          # wait this long after the open
+      cutoff_minute: 330
+      max_trades_per_day: 2   # per stock
+      min_sigma_pct: 0.15     # skip very quiet days where costs outweigh the move
+  short:
+    enabled: true
+    params:
+      band_sigma: 2.0
+      stop_sigma: 1.0
+      min_minute: 30
+      cutoff_minute: 330
+      max_trades_per_day: 2
+      min_sigma_pct: 0.15
+  bounds:
+    band_sigma: [1.0, 3.5]
+    stop_sigma: [0.5, 2.5]
+    min_minute: [15, 120]
+    cutoff_minute: [120, 330]
+    max_trades_per_day: [1, 4]
+    min_sigma_pct: [0.05, 0.5]

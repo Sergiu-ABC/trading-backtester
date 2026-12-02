@@ -1,0 +1,84 @@
+# Your bot's settings. Every number here is YOUR decision; the values below are
+# placeholders to get the first backtests running, not recommendations.
+
+mode: backtest            # backtest | paper | live  (paper and live come in Phase 2)
+
+# The system the bot actually trades and the dashboard shows: the config set in config/<name>/.
+# "swing" is the locked system (multi-day, buys new highs). Leave empty for the intraday one.
+active_system: swing
+
+account:
+  starting_equity: 10000  # account size used in backtests, in USD
+
+universe:
+  # Placeholder watchlist of heavily traded US stocks. Replace with your own.
+  symbols: [AAPL, MSFT, NVDA, AMD, TSLA, AMZN, META, GOOGL]
+  market_symbol: SPY      # used only to read the overall market direction
+
+data:
+  feed: iex               # iex = free Alpaca feed; sip = full market (paid plan)
+  bar_minutes: 5
+  history_days: 730
+  dir: data/bars
+
+session:
+  timezone: America/New_York
+  open: "09:30"
+  close: "16:00"
+  entry_start_minute: 5   # no new trades before this many minutes after the open
+  entry_end_minute: 330   # no new trades after this (330 = 15:00)
+  flatten_minute: 385     # close everything from this minute on (385 = 15:55)
+
+# Hard limits. The learning code can never change these.
+risk:
+  risk_per_trade_pct: 0.5       # % of the account lost if a trade hits its stop
+  max_daily_loss_pct: 2.0       # after losing this much in a day: no new trades today
+  max_open_positions: 3
+  max_trades_per_day: 6
+  max_consecutive_losses: 3     # this many losses in a row: no new trades today
+  max_position_pct: 50          # largest single position, as % of the account
+  max_leverage: 1.0             # total open positions / account. 1.0 = no leverage
+  allow_long: true
+  allow_short: true
+  fractional_shares: false
+  kill_switch_file: data/STOP   # while this file exists the bot opens nothing
+
+# The goal the bot tries to improve. A result that breaks a hard condition scores 0.
+goal:
+  max_drawdown_pct: 10          # largest allowed fall from a peak in account value
+  min_trades: 100               # fewer trades than this is not enough evidence
+
+# Re-tuning. The bot searches parameters on past days, then checks the best candidate
+# on later days the search never saw. Nothing is adopted unless it passes that check.
+tuning:
+  train_days: 120           # days the search may look at
+  validate_days: 40         # later, unseen days used to check the candidate
+  step_days: 20             # re-tune this often
+  trials: 30                # parameter sets tried per strategy side at each re-tune
+  min_train_trades: 30      # a candidate with fewer trades than this is ignored
+  min_validate_trades: 10
+  min_improvement: 0.5      # the candidate must beat the current score by this on unseen days
+  max_step_pct: 25          # a parameter may move at most this % of its allowed range per re-tune
+
+# Trading costs. Replace with your broker's real numbers once the broker is chosen.
+# Overnight financing only matters for systems that hold positions across days.
+costs:
+  profile: shares               # which profile paper/live trading uses
+  profiles:
+    shares:
+      half_spread_bps: 1.0          # half the buy/sell gap, paid on every fill (1 bps = 0.01%)
+      slippage_bps: 1.0             # extra worse price on market and stop fills
+      fx_fee_bps_notional: 15.0     # currency conversion, each way. Set 0 for a USD account
+      fx_fee_pct_of_result: 0.0
+      commission_per_share: 0.0
+      max_leverage: 1.0
+    cfd:
+      half_spread_bps: 3.0
+      slippage_bps: 1.0
+      fx_fee_bps_notional: 0.0
+      fx_fee_pct_of_result: 0.5     # % of each trade's profit or loss. Set 0 for a USD account
+      commission_per_share: 0.0
+      overnight_financing_pct_per_year: 7.0   # interest on the position's value, per night held
+      max_leverage: 5.0             # broker's cap; your risk.max_leverage still applies
+
+db_path: data/bot.db

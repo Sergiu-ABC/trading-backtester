@@ -1,0 +1,53 @@
+# The "swing" system: trades that last days, decided once a day on daily bars.
+# Only what differs from config/settings.yaml is listed here; everything else
+# (account, costs, goal) is shared with the intraday system.
+# Use it with:  bot fetch --system swing   /   bot backtest --system swing   /   bot tune --system swing
+
+universe:
+  # Wide list chosen WITHOUT hindsight: the S&P 100 (largest US companies) roughly as it stood
+  # at the end of 2016, winners and later losers alike, under today's ticker names.
+  # Left out because they no longer trade: Allergan, Celgene, Time Warner, Monsanto, Raytheon,
+  # 21st Century Fox, and the old Dow Chemical.
+  symbols: [AAPL, ABBV, ABT, ACN, AIG, ALL, AMGN, AMZN, AXP, BA, BAC, BIIB, BK, BLK, BMY, BRK.B,
+            C, CAT, CL, CMCSA, COF, COP, COST, CSCO, CVS, CVX, DD, DHR, DIS, DUK, EMR, EXC, F, FDX,
+            GD, GE, GILD, GM, GOOGL, GS, HAL, HD, HON, IBM, INTC, JNJ, JPM, KHC, KMI, KO, LLY, LMT,
+            LOW, MA, MCD, MDLZ, MDT, MET, META, MMM, MO, MRK, MS, MSFT, NEE, NKE, ORCL, OXY, BKNG,
+            PEP, PFE, PG, PM, PYPL, QCOM, SBUX, SLB, SO, SPG, T, TGT, TXN, UNH, UNP, UPS, USB, RTX,
+            V, VZ, WBA, WFC, WMT, XOM]
+  market_symbol: SPY
+
+data:
+  feed: sip                 # full-market daily prices
+  daily_bars: true
+  history_days: 3650        # about ten years
+  warmup_days: 260          # the 200-day average needs this much history first
+  holdout_days: 250         # the most recent year is locked away for ONE final exam (--final-exam)
+
+session:
+  hold_overnight: true      # positions stay open across days
+  entry_start_minute: 0
+
+# Longs only while SPY is above its 200-day average, shorts only while it is below.
+# Switched OFF in the locked system: it lowered results over nine years and on index funds.
+# It can still be forced per run with --filter / --no-filter.
+market_filter:
+  enabled: false
+  trend_days: 200
+
+# When more signals appear on one day than there are free slots, take the strongest first
+# (rules in the order listed in strategies.yaml) instead of alphabetical order.
+rank_signals: true
+
+risk:
+  max_open_positions: 12
+  max_position_pct: 15
+  fractional_shares: true   # a small account cannot buy whole shares of expensive stocks
+
+tuning:
+  train_days: 750           # about three years
+  validate_days: 250        # about one year
+  step_days: 125            # re-tune about twice a year
+  trials: 40
+  min_train_trades: 20
+  min_validate_trades: 5
+  min_improvement: 0.25

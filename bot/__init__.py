@@ -1,0 +1,1 @@
+"""Adaptive intraday trading bot."""

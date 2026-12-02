@@ -1,0 +1,94 @@
+# Multi-day rules, on daily bars. Each has separate long and short settings.
+# "bounds" is the range re-tuning is allowed to move each parameter in.
+#
+# LOCKED SYSTEM (2026-11-13): only swing_breakout LONG is switched on. It is the one rule that
+# made money after costs on the wide stock list and on index funds. Everything marked
+# "enabled: false" below lost money in testing or earned too little to adopt. It is kept as a
+# record, and the luck test (bot significance) counts every rule side written in this file.
+
+swing_breakout:               # Trend: buy new highs, sell short new lows, let winners run
+  enabled: true
+  long:
+    enabled: true
+    params:
+      entry_days: 50          # enter when the close is beyond the high/low of the previous N days
+      exit_days: 20           # leave when the close is beyond the opposite extreme of the previous N days
+      stop_atr: 3.0           # stop this many average daily ranges from the entry
+  short:
+    enabled: false            # dropped: short breakouts lost in every test
+    params:
+      entry_days: 50
+      exit_days: 20
+      stop_atr: 3.0
+  bounds:
+    entry_days: [20, 100]
+    exit_days: [10, 50]
+    stop_atr: [1.5, 5.0]
+
+swing_pullback:               # Pullback: a sharp move against an established trend, expected to snap back
+  enabled: false              # dropped: its profit before costs was smaller than the costs
+  long:
+    enabled: true
+    params:
+      trend_days: 200         # above this average = uptrend, below = downtrend
+      rsi_entry: 10           # how sharp the pullback must be (2-day RSI below this; lower = sharper)
+      exit_ma_days: 5         # leave when the close is back beyond this short average
+      stop_atr: 3.0
+      max_hold_days: 10       # leave after this many days whatever happens
+  short:
+    enabled: true
+    params:
+      trend_days: 200
+      rsi_entry: 10
+      exit_ma_days: 5
+      stop_atr: 3.0
+      max_hold_days: 10
+  bounds:
+    trend_days: [50, 200]
+    rsi_entry: [5, 30]
+    exit_ma_days: [3, 10]
+    stop_atr: [1.5, 5.0]
+    max_hold_days: [3, 15]
+
+swing_gap:                    # Big news jump: a large gap on heavy volume that holds, ridden for days
+  enabled: false              # dropped: about zero before costs, a loss after
+  long:
+    enabled: true
+    params:
+      gap_pct: 4.0            # the open must be at least this % beyond yesterday's close
+      min_rvol: 2.0           # volume must be at least this many times its recent average
+      max_hold_days: 10       # leave after this many days; the stop is the jump day's low (high for shorts)
+  short:
+    enabled: true
+    params:
+      gap_pct: 4.0
+      min_rvol: 2.0
+      max_hold_days: 10
+  bounds:
+    gap_pct: [2.0, 10.0]
+    min_rvol: [1.0, 4.0]
+    max_hold_days: [3, 30]
+
+swing_reversal:               # Snap-back: a close at the bottom of the day, far below recent highs, sold on the bounce
+  enabled: false              # not adopted (2026-11-15): +2.5% in nine years after share costs, +15.9% after CFD costs.
+                              # From a research report; long only (no short side exists). On the whole list it lost.
+  long:
+    enabled: true
+    params:
+      ibs_entry: 0.15         # buy a close in the lowest 15% of the day's range (0 = at the low, 1 = at the high)
+      band_days: 10           # ...that is also below: the average high of this many days
+      range_days: 25          #    minus band_width times the average daily range of this many days
+      band_width: 2.2
+      vol_days: 20            # skip a stock whose price swings over this many days are wilder than
+      vol_percentile: 85      # this percent of its own past readings (needs a year of history first)
+      ibs_exit: 0.75          # sell on a close in the top 25% of the day's range, or above yesterday's high
+      max_hold_days: 5        # leave after this many days whatever happens
+      stop_atr: 2.0
+      most_traded: 20         # only the 20 stocks with the most money changing hands (0 = the whole list)...
+      traded_days: 60         # ...on average over this many days, as known the day before
+  bounds:
+    ibs_entry: [0.05, 0.3]
+    band_width: [1.0, 3.0]
+    ibs_exit: [0.5, 0.95]
+    max_hold_days: [2, 10]
+    stop_atr: [1.0, 4.0]
